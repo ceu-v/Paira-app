@@ -16,3 +16,9 @@ Complementa o [briefing](briefing.md). Onde houver diferença, vale o que está 
   no celular. O oEmbed veio sem título nem miniatura no vídeo testado, então esses
   campos são opcionais.
 - **Sequências:** a aba só aparece na fase 2.
+
+## Dependências
+
+- **fake-indexeddb (só desenvolvimento):** o jsdom não tem IndexedDB. Ela permite testar a
+  implementação real de `dados/` com os mesmos testes da versão em memória. Não entra no
+  app publicado.
