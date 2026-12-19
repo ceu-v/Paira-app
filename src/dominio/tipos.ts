@@ -14,6 +14,8 @@ export interface Movimento {
   /** Hashtags normalizadas, sem "#". */
   hashtags: string[]
   notas?: string
+  /** Endereço de uma imagem de capa, quando a plataforma oferece (ex.: Vimeo). */
+  miniatura?: string
   /** Data ISO 8601. */
   criadoEm: string
 }

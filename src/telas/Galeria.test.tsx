@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
-import { afterEach, expect, test } from 'vitest'
+import { afterEach, expect, test, vi } from 'vitest'
 import { RepositorioMemoria } from '../dados/memoria'
 import { criarMovimento } from '../dominio/biblioteca'
 import { Inicio } from './Inicio'
@@ -103,4 +103,55 @@ test('edita um movimento mantendo o id e a data', async () => {
   expect(depois).toMatchObject({ id: antes.id, criadoEm: antes.criadoEm, hashtags: ['subida', 'giro'] })
   expect(await repo.listar()).toHaveLength(2)
   expect(await screen.findByRole('heading', { name: 'Subida em S com giro' })).toBeTruthy()
+})
+
+test('o menu de três pontinhos do Feed exclui só depois de confirmar', async () => {
+  const repo = await repoComDois()
+  render(<Inicio repositorio={repo} />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Opções de Queda dupla' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Excluir' }))
+  expect(await repo.listar()).toHaveLength(2)
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Excluir mesmo' }))
+  await waitFor(async () => expect(await repo.listar()).toHaveLength(1))
+  await waitFor(() => expect(screen.queryByText('Queda dupla')).toBeNull())
+})
+
+test('o menu do Feed abre a edição e volta para o Feed', async () => {
+  render(<Inicio repositorio={await repoComDois()} />)
+  fireEvent.click(await screen.findByRole('button', { name: 'Opções de Subida em S' }))
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Editar' }))
+  expect(screen.getByRole('heading', { name: 'Editar movimento' })).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+  expect(await screen.findByRole('button', { name: 'Tocar Subida em S' })).toBeTruthy()
+})
+
+test('depois do primeiro toque, o movimento que chega à tela toca sozinho', async () => {
+  const observadores: ((e: unknown[]) => void)[] = []
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(cb: (e: unknown[]) => void) {
+        observadores.push(cb)
+      }
+      observe() {}
+      disconnect() {}
+    },
+  )
+  try {
+    const repo = new RepositorioMemoria()
+    await repo.salvar(criarMovimento({ titulo: 'A', plataforma: 'youtube', url: 'https://youtu.be/dQw4w9WgXcQ', hashtags: [] }))
+    await new Promise((r) => setTimeout(r, 5))
+    await repo.salvar(criarMovimento({ titulo: 'B', plataforma: 'youtube', url: 'https://youtu.be/jNQXAC9IVRw', hashtags: [] }))
+    render(<Inicio repositorio={repo} />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Tocar B' }))
+    expect(document.querySelectorAll('iframe')).toHaveLength(1)
+
+    const slideA = document.querySelector('[data-id]:last-of-type') as HTMLElement
+    observadores.at(-1)!([{ isIntersecting: true, target: slideA }])
+    await waitFor(() => expect((document.querySelector('iframe') as HTMLIFrameElement)?.src).toContain('dQw4w9WgXcQ'))
+    expect(document.querySelectorAll('iframe')).toHaveLength(1)
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })

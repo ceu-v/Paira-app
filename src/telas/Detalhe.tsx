@@ -15,7 +15,7 @@ export function Detalhe({ movimento, aoFechar, aoEditar, aoExcluir }: Props) {
 
   return (
     <section className="detalhe" aria-label={movimento.titulo}>
-      <Player movimento={movimento} />
+      <Player movimento={movimento} autoplay />
       <LinkOriginal movimento={movimento} />
       <h2>{movimento.titulo}</h2>
       <p className="dica">

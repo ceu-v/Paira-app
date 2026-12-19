@@ -37,3 +37,13 @@ Complementa o [briefing](briefing.md). Onde houver diferença, vale o que está 
   respeita a área segura do ícone adaptável do Android.
 - **Instagram:** o embed oficial costuma abrir o app ou o site ao tocar, principalmente no
   celular. Não há como evitar; o detalhe e o Feed têm o link "Abrir no site original".
+
+## Miniaturas e autoplay
+
+- **Miniaturas:** YouTube e Google Drive usam o endereço de imagem pelo id do vídeo. Vimeo usa
+  o oEmbed oficial na hora de salvar e guarda o endereço no campo opcional `miniatura`
+  (o formato continua na versão 1). **TikTok e Instagram não têm miniatura** sem chave de
+  desenvolvedor: o oEmbed do TikTok não devolve imagem. Ficam com a cor de fallback.
+- **Autoplay no Feed:** o primeiro toque na capa toca o vídeo. Depois disso, cada movimento que
+  chega à tela (após 450 ms parado) carrega e toca sozinho, sempre com um player só.
+  Instagram não aceita autoplay no embed.

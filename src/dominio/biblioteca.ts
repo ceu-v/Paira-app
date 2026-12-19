@@ -44,6 +44,7 @@ function lerMovimento(bruto: unknown): Movimento {
     inicio: numeroOpcional(m.inicio, 'inicio'),
     hashtags: m.hashtags as string[],
     notas: m.notas,
+    miniatura: typeof m.miniatura === 'string' && m.miniatura.startsWith('https://') ? m.miniatura : undefined,
     criadoEm: m.criadoEm,
   }
 }

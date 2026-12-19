@@ -4,6 +4,7 @@ import type { Movimento } from '../dominio/tipos'
 import { CampoHashtags, juntarHashtags } from '../componentes/CampoHashtags'
 import type { Repositorio } from '../dados/repositorio'
 import { detectarLink, modulo } from '../plataformas/detectar'
+import { buscarMiniatura } from '../plataformas/miniatura'
 import { NOME_DA_PLATAFORMA } from '../plataformas/nomes'
 
 interface Props {
@@ -47,6 +48,8 @@ export function NovoMovimento({ repositorio, movimento, aoSalvar, aoCancelar }: 
     setErro(null)
     setSalvando(true)
     try {
+      const mesmoLink = movimento !== undefined && movimento.url === url.trim()
+      const miniatura = mesmoLink ? movimento.miniatura : await buscarMiniatura(url.trim())
       const novo = criarMovimento({
           titulo: titulo.trim(),
           plataforma: link.plataforma,
@@ -54,6 +57,7 @@ export function NovoMovimento({ repositorio, movimento, aoSalvar, aoCancelar }: 
           duracao: cortar ? Math.max(1, Number(duracao) || 6) : undefined,
           inicio: cortar ? Math.max(0, Number(inicio) || 0) : undefined,
           hashtags: juntarHashtags(tags, rascunhoTags),
+          miniatura,
       })
       await repositorio.salvar(
         movimento ? { ...novo, id: movimento.id, criadoEm: movimento.criadoEm, notas: movimento.notas } : novo,

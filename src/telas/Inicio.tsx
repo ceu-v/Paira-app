@@ -10,7 +10,11 @@ import { Galeria } from './Galeria'
 import { NovoMovimento } from './NovoMovimento'
 
 type Aba = 'feed' | 'galeria' | 'ajustes'
-type Tela = { nome: 'abas' } | { nome: 'novo' } | { nome: 'detalhe'; id: string } | { nome: 'editar'; id: string }
+type Tela = { nome: 'abas' } | { nome: 'novo' } | { nome: 'detalhe'; id: string } | { nome: 'editar'; id: string; voltarPara: 'abas' | 'detalhe' }
+
+function voltar(id: string, para: 'abas' | 'detalhe'): Tela {
+  return para === 'detalhe' ? { nome: 'detalhe', id } : { nome: 'abas' }
+}
 
 /** Guarda os dados e o filtro (compartilhado entre Feed e Galeria) e decide qual tela mostrar. */
 export function Inicio({ repositorio }: { repositorio: Repositorio }) {
@@ -23,6 +27,11 @@ export function Inicio({ repositorio }: { repositorio: Repositorio }) {
   useEffect(() => {
     void carregar()
   }, [carregar])
+
+  async function excluir(id: string) {
+    await repositorio.remover(id)
+    await carregar()
+  }
 
   if (tela.nome === 'novo') {
     return (
@@ -47,9 +56,9 @@ export function Inicio({ repositorio }: { repositorio: Repositorio }) {
           <NovoMovimento
             repositorio={repositorio}
             movimento={movimento}
-            aoCancelar={() => setTela({ nome: 'detalhe', id: movimento.id })}
+            aoCancelar={() => setTela(voltar(movimento.id, tela.voltarPara))}
             aoSalvar={() => {
-              setTela({ nome: 'detalhe', id: movimento.id })
+              setTela(voltar(movimento.id, tela.voltarPara))
               void carregar()
             }}
           />
@@ -66,11 +75,10 @@ export function Inicio({ repositorio }: { repositorio: Repositorio }) {
           <Detalhe
             movimento={movimento}
             aoFechar={() => setTela({ nome: 'abas' })}
-            aoEditar={() => setTela({ nome: 'editar', id: movimento.id })}
+            aoEditar={() => setTela({ nome: 'editar', id: movimento.id, voltarPara: 'detalhe' })}
             aoExcluir={async () => {
-              await repositorio.remover(movimento.id)
               setTela({ nome: 'abas' })
-              await carregar()
+              await excluir(movimento.id)
             }}
           />
         </main>
@@ -91,7 +99,12 @@ export function Inicio({ repositorio }: { repositorio: Repositorio }) {
         {aba !== 'ajustes' && <Filtros movimentos={movimentos} filtro={filtro} aoMudar={setFiltro} />}
       </header>
 
-      {aba === 'feed' && <Feed movimentos={movimentos} filtro={filtro} />}
+      {aba === 'feed' && <Feed
+          movimentos={movimentos}
+          filtro={filtro}
+          aoEditar={(id) => setTela({ nome: 'editar', id, voltarPara: 'abas' })}
+          aoExcluir={(id) => void excluir(id)}
+        />}
       {aba === 'ajustes' && <Ajustes repositorio={repositorio} aoImportar={() => void carregar()} />}
       {aba === 'galeria' && (
         <main className="pagina com-topo">

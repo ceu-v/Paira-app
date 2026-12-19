@@ -1,4 +1,4 @@
-import { corDoMovimento } from '../componentes/cor'
+import { Miniatura } from '../componentes/Miniatura'
 import { filtrarMovimentos, type Filtro } from '../dominio/filtro'
 import type { Movimento } from '../dominio/tipos'
 import { NOME_DA_PLATAFORMA } from '../plataformas/nomes'
@@ -21,7 +21,8 @@ export function Galeria({ movimentos, filtro, aoAbrir }: Props) {
       <ul className="grade">
         {visiveis.map((m) => (
           <li key={m.id}>
-            <button className="celula" style={{ background: corDoMovimento(m.id) }} onClick={() => aoAbrir(m.id)}>
+            <button className="celula" onClick={() => aoAbrir(m.id)}>
+              <Miniatura movimento={m} />
               <span className="selo">{NOME_DA_PLATAFORMA[m.plataforma]}</span>
               <span className="nome">{m.titulo}</span>
             </button>
