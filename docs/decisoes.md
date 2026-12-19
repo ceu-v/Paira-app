@@ -1,0 +1,18 @@
+# Decisões
+
+Complementa o [briefing](briefing.md). Onde houver diferença, vale o que está aqui.
+
+## 2026-12-18
+
+- **Nome:** Paira, com o subtítulo "dando passos fora do chão". Repositório: `Paira-app`.
+- **Repositório público e GitHub Pages:** o plano gratuito do Pages exige repositório
+  público. A biblioteca de cada pessoa fica no aparelho, não no GitHub.
+- **Deploy e PWA básico na fase 1:** instalar na tela inicial é critério da fase 1 e
+  precisa de HTTPS.
+- **Exportar e importar JSON na fase 1:** o navegador pode apagar dados locais.
+- **Android primeiro:** é o aparelho usado nos testes.
+- **TikTok:** o player oficial (`tiktok.com/player/v1/{id}`) documenta autoplay,
+  play/pause, `seekTo` e tempo atual, ao contrário do que diz o briefing. Falta testar
+  no celular. O oEmbed veio sem título nem miniatura no vídeo testado, então esses
+  campos são opcionais.
+- **Sequências:** a aba só aparece na fase 2.

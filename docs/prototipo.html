@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca de Tecido (protótipo)</title>
+<meta name="claude:search" content="Protótipo de um app para guardar movimentos de tecido acrobático com links de vídeo e hashtags. Tem feed vertical estilo TikTok, galeria em grade, e um montador de sequências com linha do tempo e música. Visual escuro e rosa, pensado para celular.">
+<style>
+:root{--bg:#0f0e14;--card:#1a1822;--line:#2b2836;--tx:#f3f1f7;--mut:#9b96ab;--ac:#ff5c8a;--ac2:#7c5cff}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100dvh}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:520px;margin:0 auto;padding-bottom:78px}
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 85%,transparent);padding:12px 14px 6px}
+.top h1{font-size:18px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.demo{font-size:12px;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 14px 8px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none}
+.chip{flex:none;padding:5px 11px;border-radius:99px;border:1px solid var(--line);color:var(--mut);font-size:13px}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.plus{background:var(--ac);color:#fff;width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#0f0e14ee;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.nav div{display:flex;width:100%;max-width:520px}
+.nav button{flex:1;padding:12px 4px;color:var(--mut);font-size:12px}
+.nav button.on{color:var(--ac)}
+.nav b{display:block;font-size:20px}
+</style>
+<div id="app"></div>
+<div class="nav"><div id="nav"></div></div>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:6px 3px}
+.tile{position:relative;aspect-ratio:9/14;border-radius:6px;overflow:hidden;text-align:left;display:block;width:100%}
+.tile .ov,.vid .ov{position:absolute;inset:auto 0 0 0;padding:20px 6px 6px;background:linear-gradient(transparent,#000a);font-size:12px}
+.badge{position:absolute;top:5px;left:5px;font-size:10px;padding:2px 6px;border-radius:99px;background:#000a}
+.feed{height:calc(100dvh - 150px);overflow-y:auto;scroll-snap-type:y mandatory;padding:0 14px}
+.vid{position:relative;scroll-snap-align:start;height:calc(100dvh - 160px);margin-bottom:10px;border-radius:16px;overflow:hidden}
+.vid .play{position:absolute;inset:0;display:grid;place-items:center;font-size:56px;opacity:.85}
+.vid .ov{padding:40px 14px 14px;font-size:14px}
+.vid h3{font-size:18px;margin-bottom:4px}
+.tags{color:#ffd1df;font-size:13px}
+.note{position:absolute;top:10px;left:10px;right:10px;font-size:11px;background:#000b;padding:6px 8px;border-radius:8px;text-align:center}
+.bar{height:4px;background:#fff3;border-radius:9px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ac)}
+</style>
+<style>
+.pad{padding:8px 14px}
+.row{display:flex;gap:8px;align-items:center}
+.btn{background:var(--ac);color:#fff;padding:10px 14px;border-radius:10px;font-weight:600}
+.btn.alt{background:var(--card);border:1px solid var(--line);font-weight:400}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%}
+.item small{color:var(--mut)}
+.tl{display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px;scroll-snap-type:x proximity}
+.blk{flex:none;width:104px;scroll-snap-align:start;border-radius:12px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.blk .th{height:92px;position:relative;padding:6px;font-size:11px;display:flex;align-items:flex-end}
+.blk .ct{display:flex;justify-content:space-between;padding:2px}
+.blk .ct button{padding:6px 8px;color:var(--mut)}
+.num{position:absolute;top:5px;left:6px;background:#000a;border-radius:99px;font-size:11px;padding:1px 7px}
+h2{font-size:14px;color:var(--mut);margin:14px 0 6px;font-weight:600}
+.empty{color:var(--mut);text-align:center;padding:26px 10px;border:1px dashed var(--line);border-radius:12px}
+.modal{position:fixed;inset:0;z-index:20;background:#000d;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:520px;max-height:92dvh;overflow:auto;background:var(--bg);border-radius:18px 18px 0 0;padding:16px 14px 24px;border:1px solid var(--line)}
+.sheet label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+.pl{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column}
+.pl .stage{flex:1;display:grid;place-items:center;text-align:center;padding:20px;transition:background .3s}
+.pl .stage h3{font-size:26px}
+</style>
+
+<script>
+(function(){
+var hue={y:'#ff0033',t:'#25f4ee',i:'#c13584'};
+var PLAT={youtube:'YouTube',tiktok:'TikTok',instagram:'Instagram',outro:'Link'};
+var movs=[
+{id:1,t:'Subida em pé',p:'youtube',d:6,h:330,tags:['iniciante','subida']},
+{id:2,t:'Gancho de pé',p:'tiktok',d:5,h:280,tags:['iniciante','pose']},
+{id:3,t:'Estrela',p:'instagram',d:6,h:20,tags:['pose','inversão']},
+{id:4,t:'Borboleta',p:'youtube',d:7,h:200,tags:['inversão','força']},
+{id:5,t:'Queda dupla',p:'tiktok',d:5,h:350,tags:['queda','avançado']},
+{id:6,t:'Sapinho',p:'youtube',d:5,h:150,tags:['pose','iniciante']},
+{id:7,t:'Transição lateral',p:'instagram',d:6,h:250,tags:['transição']},
+{id:8,t:'Pegada de cabeça',p:'tiktok',d:6,h:40,tags:['inversão','força']}];
+var seqs=[{id:1,name:'Aquecimento leve',items:[1,2,6],music:null}];
+var view='feed',filter=null,q='',editing=null,nextId=100,timer=null;
+try{var s=JSON.parse(localStorage.getItem('tecido')||'null');if(s){movs=s.movs;seqs=s.seqs;nextId=s.n||100}}catch(e){}
+function save(){try{localStorage.setItem('tecido',JSON.stringify({movs:movs,seqs:seqs,n:nextId}))}catch(e){}}
+function esc(x){return String(x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function bg(m){return 'background:linear-gradient(160deg,hsl('+m.h+' 70% 45%),hsl('+(m.h+50)+' 60% 18%))'}
+function byId(id){return movs.filter(function(m){return m.id===id})[0]}
+function allTags(){var o={};movs.forEach(function(m){m.tags.forEach(function(t){o[t]=1})});return Object.keys(o).sort()}
+function shown(){return movs.filter(function(m){
+  var okT=!filter||m.tags.indexOf(filter)>-1;
+  var okQ=!q||(m.t+' '+m.tags.join(' ')).toLowerCase().indexOf(q.toLowerCase())>-1;return okT&&okQ})}
+function chips(){return '<div class="chips"><button class="chip'+(!filter?' on':'')+'" data-f="">Todos</button>'+
+  allTags().map(function(t){return '<button class="chip'+(filter===t?' on':'')+'" data-f="'+esc(t)+'">#'+esc(t)+'</button>'}).join('')+'</div>'}
+function head(title){return '<div class="top"><h1><span>'+title+'</span><button class="plus" id="add" aria-label="Adicionar movimento">+</button></h1>'+
+  '<input id="q" placeholder="Buscar nome ou hashtag" value="'+esc(q)+'">'+chips()+'</div>'}
+var demoNote='<div class="demo">Prévia com vídeos simulados. No app de verdade, o player do YouTube, TikTok ou Instagram aparece no lugar das cores.</div>';
+
+function render(){
+  var a=document.getElementById('app'),h='';
+  if(view==='feed'){
+    var l=shown();
+    h=head('Feed')+demoNote+'<div class="feed">'+(l.length?l.map(function(m){return '<div class="vid" style="'+bg(m)+'" data-play="'+m.id+'">'+
+      '<span class="badge" style="top:10px;left:auto;right:10px">'+PLAT[m.p]+'</span><div class="play">▶</div>'+
+      '<div class="ov"><h3>'+esc(m.t)+'</h3><div class="tags">'+m.tags.map(function(t){return '#'+esc(t)}).join(' ')+'</div><div class="bar"><i></i></div></div></div>'}).join(''):'<div class="empty">Nada encontrado</div>')+'</div>';
+  } else if(view==='gal'){
+    var l2=shown();
+    h=head('Galeria')+demoNote+(l2.length?'<div class="grid">'+l2.map(function(m){return '<button class="tile" style="'+bg(m)+'" data-open="'+m.id+'"><span class="badge">'+PLAT[m.p]+'</span><div class="ov"><b>'+esc(m.t)+'</b></div></button>'}).join('')+'</div>':'<div class="pad"><div class="empty">Nada encontrado</div></div>');
+  } else if(!editing){
+    h='<div class="top"><h1><span>Sequências</span><button class="plus" id="newseq" aria-label="Nova sequência">+</button></h1></div><div class="pad">'+
+      (seqs.length?seqs.map(function(s){var d=s.items.reduce(function(x,i){var m=byId(i);return x+(m?m.d:0)},0);
+        return '<button class="item" data-seq="'+s.id+'"><span><b>'+esc(s.name)+'</b><br><small>'+s.items.length+' movimentos, '+d+'s'+(s.music?', com música':'')+'</small></span><span>›</span></button>'}).join(''):'<div class="empty">Crie sua primeira sequência</div>')+'</div>';
+  } else {
+    var s=seqs.filter(function(x){return x.id===editing})[0];
+    var tot=s.items.reduce(function(x,i){var m=byId(i);return x+(m?m.d:0)},0);
+    h='<div class="top"><h1><button id="back">‹ Voltar</button><button class="btn" id="playseq">▶ Tocar</button></h1></div><div class="pad">'+
+    '<input id="sname" value="'+esc(s.name)+'" aria-label="Nome da sequência">'+
+    '<h2>Linha do tempo ('+tot+'s)</h2>'+
+    (s.items.length?'<div class="tl">'+s.items.map(function(id,k){var m=byId(id);if(!m)return'';
+      return '<div class="blk"><div class="th" style="'+bg(m)+'"><span class="num">'+(k+1)+'</span><b>'+esc(m.t)+'</b></div>'+
+      '<div class="ct"><button data-mv="'+k+',-1" aria-label="Mover para trás">◀</button><button data-rm="'+k+'" aria-label="Remover">✕</button><button data-mv="'+k+',1" aria-label="Mover para frente">▶</button></div></div>'}).join('')+'</div>':'<div class="empty">Toque nos movimentos abaixo para montar a sequência</div>')+
+    '<h2>Música</h2><div class="row"><label class="btn alt" style="flex:1;text-align:center">'+(s.music?esc(s.music.name):'Escolher arquivo de áudio')+'<input type="file" id="mus" accept="audio/*" hidden></label>'+(s.music?'<button class="btn alt" id="nomus">Tirar</button>':'')+'</div>'+
+    '<h2>Adicionar da biblioteca</h2><div class="grid" style="padding:0">'+movs.map(function(m){return '<button class="tile" style="'+bg(m)+'" data-add="'+m.id+'"><div class="ov"><b>'+esc(m.t)+'</b><br>'+m.d+'s</div></button>'}).join('')+'</div>'+
+    '<h2>&nbsp;</h2><button class="btn alt" id="delseq">Excluir sequência</button></div>';
+  }
+  a.innerHTML=h;
+  document.getElementById('nav').innerHTML=[['feed','▶','Feed'],['gal','▦','Galeria'],['seq','☰','Sequências']].map(function(x){
+    return '<button class="'+(view===x[0]?'on':'')+'" data-v="'+x[0]+'"><b>'+x[1]+'</b>'+x[2]+'</button>'}).join('');
+}
+
+function sheet(inner){var m=document.createElement('div');m.className='modal';m.innerHTML='<div class="sheet">'+inner+'</div>';
+  m.addEventListener('click',function(e){if(e.target===m)m.remove()});document.body.appendChild(m);return m}
+
+function addForm(){
+  var m=sheet('<h3>Novo movimento</h3><label>Link do vídeo</label><input id="nl" placeholder="Cole o link do YouTube, TikTok ou Instagram" inputmode="url">'+
+  '<label>Nome</label><input id="nn" placeholder="Ex.: Gancho de pé"><label>Hashtags (separe por espaço)</label><input id="nt" placeholder="#iniciante #queda">'+
+  '<label>Duração do trecho (segundos)</label><input id="nd" type="number" value="6" min="1" max="120">'+
+  '<div class="row" style="margin-top:16px"><button class="btn alt" id="cx" style="flex:1">Cancelar</button><button class="btn" id="ok" style="flex:1">Salvar</button></div>');
+  m.querySelector('#cx').onclick=function(){m.remove()};
+  m.querySelector('#ok').onclick=function(){
+    var n=m.querySelector('#nn').value.trim();if(!n){m.querySelector('#nn').focus();return}
+    var l=m.querySelector('#nl').value.toLowerCase(),p='outro';
+    if(l.indexOf('youtu')>-1)p='youtube';else if(l.indexOf('tiktok')>-1)p='tiktok';else if(l.indexOf('instagram')>-1)p='instagram';
+    var tg=m.querySelector('#nt').value.split(/[\s,]+/).map(function(t){return t.replace(/^#/,'').toLowerCase()}).filter(Boolean);
+    movs.unshift({id:nextId++,t:n,p:p,d:Math.max(1,+m.querySelector('#nd').value||6),h:Math.floor(Math.random()*360),tags:tg});
+    save();m.remove();render()};
+}
+
+function detail(id){var mv=byId(id);
+  var m=sheet('<div class="vid" style="'+bg(mv)+';height:46dvh;margin:0 0 12px"><span class="badge" style="top:10px;left:auto;right:10px">'+PLAT[mv.p]+'</span><div class="play">▶</div><div class="note">Aqui entra o player do '+PLAT[mv.p]+'</div></div>'+
+  '<h3>'+esc(mv.t)+'</h3><div class="tags" style="margin:4px 0 12px">'+mv.tags.map(function(t){return '#'+esc(t)}).join(' ')+'</div>'+
+  '<div class="row"><button class="btn alt" id="dl" style="flex:1">Excluir</button><button class="btn" id="dx" style="flex:1">Fechar</button></div>');
+  m.querySelector('#dx').onclick=function(){m.remove()};
+  m.querySelector('#dl').onclick=function(){movs=movs.filter(function(x){return x.id!==id});seqs.forEach(function(s){s.items=s.items.filter(function(i){return i!==id})});save();m.remove();render()};
+}
+
+function fakePlay(el){var bar=el.querySelector('.bar i');if(!bar)return;bar.style.transition='none';bar.style.width='0';
+  void bar.offsetWidth;bar.style.transition='width '+(byId(+el.dataset.play).d)+'s linear';bar.style.width='100%';el.querySelector('.play').style.opacity=0;
+  setTimeout(function(){el.querySelector('.play').style.opacity=.85},byId(+el.dataset.play).d*1000)}
+
+function playSeq(s){
+  var list=s.items.map(byId).filter(Boolean);if(!list.length)return;
+  var el=document.createElement('div');el.className='pl';
+  el.innerHTML='<div class="stage"><div><div style="color:#fff9;font-size:13px" id="pc"></div><h3 id="pt"></h3><div class="tags" id="pg" style="margin-top:6px"></div><div class="note" style="position:static;margin-top:18px">Prévia simulada: aqui tocaria o vídeo de cada movimento</div></div></div>'+
+  '<div style="padding:14px"><div class="bar"><i id="pb"></i></div><div class="row" style="margin-top:12px"><span id="nx" style="flex:1;color:var(--mut);font-size:13px"></span><button class="btn" id="stop">Parar</button></div></div>';
+  document.body.appendChild(el);
+  var au=null;if(s.music){try{au=new Audio(s.music.url);au.play().catch(function(){})}catch(e){}}
+  var k=0,t0=Date.now();
+  function show(){var m=list[k];el.querySelector('.stage').style.background='hsl('+m.h+' 55% 24%)';
+    el.querySelector('#pc').textContent='Movimento '+(k+1)+' de '+list.length;el.querySelector('#pt').textContent=m.t;
+    el.querySelector('#pg').textContent=m.tags.map(function(x){return '#'+x}).join(' ');
+    el.querySelector('#nx').textContent=list[k+1]?'Próximo: '+list[k+1].t:'Último movimento';t0=Date.now()}
+  function end(){clearInterval(timer);timer=null;if(au)au.pause();el.remove()}
+  show();timer=setInterval(function(){var m=list[k],f=(Date.now()-t0)/1000/m.d;
+    el.querySelector('#pb').style.width=Math.min(100,f*100)+'%';
+    if(f>=1){k++;if(k>=list.length){end();return}show()}},100);
+  el.querySelector('#stop').onclick=end;
+}
+
+document.addEventListener('click',function(e){
+  var t=e.target.closest('button,[data-play]');if(!t)return;var d=t.dataset;
+  if(d.v!==undefined){view=d.v;editing=null;render();return}
+  if(d.f!==undefined){filter=d.f||null;render();return}
+  if(t.id==='add'){addForm();return}
+  if(d.open){detail(+d.open);return}
+  if(d.play&&!t.closest('button')){fakePlay(t);return}
+  if(t.id==='newseq'){var n={id:nextId++,name:'Nova sequência',items:[],music:null};seqs.unshift(n);editing=n.id;save();render();return}
+  if(d.seq){editing=+d.seq;render();return}
+  if(t.id==='back'){editing=null;render();return}
+  var s=editing&&seqs.filter(function(x){return x.id===editing})[0];if(!s)return;
+  if(d.add){s.items.push(+d.add);save();render();return}
+  if(d.rm){s.items.splice(+d.rm,1);save();render();return}
+  if(d.mv){var p=d.mv.split(','),i=+p[0],j=i+ +p[1];if(j>=0&&j<s.items.length){var x=s.items[i];s.items[i]=s.items[j];s.items[j]=x;save();render()}return}
+  if(t.id==='nomus'){s.music=null;save();render();return}
+  if(t.id==='playseq'){playSeq(s);return}
+  if(t.id==='delseq'){seqs=seqs.filter(function(x){return x!==s});editing=null;save();render()}
+});
+document.addEventListener('input',function(e){
+  if(e.target.id==='q'){q=e.target.value;var p=e.target.selectionStart;render();var n=document.getElementById('q');n.focus();n.setSelectionRange(p,p)}
+  if(e.target.id==='sname'){var s=seqs.filter(function(x){return x.id===editing})[0];if(s){s.name=e.target.value;save()}}
+});
+document.addEventListener('change',function(e){
+  if(e.target.id==='mus'&&e.target.files[0]){var s=seqs.filter(function(x){return x.id===editing})[0];var f=e.target.files[0];
+    s.music={name:f.name,url:URL.createObjectURL(f)};render()}
+});
+render();
+})();
+</script>
+</body>
+</html>
