@@ -1,32 +1,56 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Repositorio } from '../dados/repositorio'
+import { FILTRO_VAZIO } from '../dominio/filtro'
 import type { Movimento } from '../dominio/tipos'
-import { NOME_DA_PLATAFORMA } from '../plataformas/nomes'
+import { Detalhe } from './Detalhe'
+import { Galeria } from './Galeria'
 import { NovoMovimento } from './NovoMovimento'
 
-/** Tela provisória: lista simples, até o Feed e a Galeria existirem. */
+type Tela = { nome: 'galeria' } | { nome: 'novo' } | { nome: 'detalhe'; id: string }
+
+/** Guarda os dados e o filtro, e decide qual tela mostrar. */
 export function Inicio({ repositorio }: { repositorio: Repositorio }) {
-  const [movimentos, setMovimentos] = useState<Movimento[] | null>(null)
-  const [novo, setNovo] = useState(false)
+  const [movimentos, setMovimentos] = useState<Movimento[]>([])
+  const [filtro, setFiltro] = useState(FILTRO_VAZIO)
+  const [tela, setTela] = useState<Tela>({ nome: 'galeria' })
 
   const carregar = useCallback(async () => setMovimentos(await repositorio.listar()), [repositorio])
   useEffect(() => {
     void carregar()
   }, [carregar])
 
-  if (novo) {
+  if (tela.nome === 'novo') {
     return (
       <main className="pagina">
         <NovoMovimento
           repositorio={repositorio}
-          aoCancelar={() => setNovo(false)}
+          aoCancelar={() => setTela({ nome: 'galeria' })}
           aoSalvar={() => {
-            setNovo(false)
+            setTela({ nome: 'galeria' })
             void carregar()
           }}
         />
       </main>
     )
+  }
+
+  if (tela.nome === 'detalhe') {
+    const movimento = movimentos.find((m) => m.id === tela.id)
+    if (movimento) {
+      return (
+        <main className="pagina">
+          <Detalhe
+            movimento={movimento}
+            aoFechar={() => setTela({ nome: 'galeria' })}
+            aoExcluir={async () => {
+              await repositorio.remover(movimento.id)
+              setTela({ nome: 'galeria' })
+              await carregar()
+            }}
+          />
+        </main>
+      )
+    }
   }
 
   return (
@@ -36,20 +60,14 @@ export function Inicio({ repositorio }: { repositorio: Repositorio }) {
           <h1>Paira</h1>
           <p>dando passos fora do chão</p>
         </div>
-        <button className="botao" onClick={() => setNovo(true)}>Novo movimento</button>
+        <button className="botao" onClick={() => setTela({ nome: 'novo' })}>Novo movimento</button>
       </header>
-      {movimentos?.length === 0 && <p className="vazio">Nenhum movimento ainda. Cole o primeiro link!</p>}
-      <ul className="lista">
-        {movimentos?.map((m) => (
-          <li key={m.id} className="item">
-            <strong>{m.titulo}</strong>
-            <small>
-              {NOME_DA_PLATAFORMA[m.plataforma]}
-              {m.hashtags.length > 0 && ` · ${m.hashtags.map((t) => `#${t}`).join(' ')}`}
-            </small>
-          </li>
-        ))}
-      </ul>
+      <Galeria
+        movimentos={movimentos}
+        filtro={filtro}
+        aoMudarFiltro={setFiltro}
+        aoAbrir={(id) => setTela({ nome: 'detalhe', id })}
+      />
     </main>
   )
 }
