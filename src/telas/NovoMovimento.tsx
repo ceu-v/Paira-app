@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { criarMovimento } from '../dominio/biblioteca'
-import { extrairHashtags } from '../dominio/hashtags'
+import { CampoHashtags, juntarHashtags } from '../componentes/CampoHashtags'
 import type { Repositorio } from '../dados/repositorio'
 import { detectarLink, modulo } from '../plataformas/detectar'
 import { NOME_DA_PLATAFORMA } from '../plataformas/nomes'
@@ -22,7 +22,8 @@ function aviso(link: ReturnType<typeof detectarLink>, texto: string): string | n
 export function NovoMovimento({ repositorio, aoSalvar, aoCancelar }: Props) {
   const [url, setUrl] = useState('')
   const [titulo, setTitulo] = useState('')
-  const [tags, setTags] = useState('')
+  const [tags, setTags] = useState<string[]>([])
+  const [rascunhoTags, setRascunhoTags] = useState('')
   const [inteiro, setInteiro] = useState(true)
   const [duracao, setDuracao] = useState('6')
   const [inicio, setInicio] = useState('0')
@@ -50,7 +51,7 @@ export function NovoMovimento({ repositorio, aoSalvar, aoCancelar }: Props) {
           url: url.trim(),
           duracao: cortar ? Math.max(1, Number(duracao) || 6) : undefined,
           inicio: cortar ? Math.max(0, Number(inicio) || 0) : undefined,
-          hashtags: extrairHashtags(tags),
+          hashtags: juntarHashtags(tags, rascunhoTags),
         }),
       )
       aoSalvar()
@@ -79,7 +80,13 @@ export function NovoMovimento({ repositorio, aoSalvar, aoCancelar }: Props) {
       <input id="nome" placeholder="Ex.: Gancho de pé" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
 
       <label htmlFor="tags">Hashtags (separe por espaço)</label>
-      <input id="tags" placeholder="#iniciante #queda" value={tags} onChange={(e) => setTags(e.target.value)} />
+      <CampoHashtags
+        id="tags"
+        tags={tags}
+        rascunho={rascunhoTags}
+        aoMudarTags={setTags}
+        aoMudarRascunho={setRascunhoTags}
+      />
 
       <label className="alternar">
         <input
@@ -89,13 +96,13 @@ export function NovoMovimento({ repositorio, aoSalvar, aoCancelar }: Props) {
           disabled={!podeCortar}
           onChange={(e) => setInteiro(e.target.checked)}
         />
-        Tocar o vídeo inteiro
+        Apresentar o vídeo completo
       </label>
       <p className="dica">
         {!podeCortar
-          ? 'Só o YouTube permite tocar um trecho. Neste link o vídeo toca inteiro.'
+          ? 'Só o YouTube permite tocar um trecho. Neste link o vídeo é apresentado completo.'
           : inteiro
-            ? 'O vídeo toca do começo ao fim. Desative para tocar só um trecho (YouTube).'
+            ? 'O vídeo é apresentado do começo ao fim. Desative para escolher só um trecho (YouTube).'
             : 'Só o trecho escolhido toca, e o vídeo para sozinho ao fim dele.'}
       </p>
 

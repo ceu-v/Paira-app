@@ -215,12 +215,22 @@ input {
 }
 
 .player {
-  aspect-ratio: 9 / 16;
-  max-height: 62dvh;
+  --alt: min(62dvh, 640px);
   margin: 0 auto;
   background: #000;
   border-radius: 14px;
   overflow: hidden;
+}
+
+.player.vertical {
+  height: var(--alt);
+  width: calc(var(--alt) * 9 / 16);
+  max-width: 100%;
+}
+
+.player.horizontal {
+  width: 100%;
+  aspect-ratio: 16 / 9;
 }
 
 .player iframe {
@@ -244,6 +254,175 @@ input {
   color: var(--ac);
 }
 
+.link-original {
+  display: block;
+  text-align: center;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--mut);
+}
+
+/* Estrutura com abas */
+.topo-app {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 10px 14px 6px;
+  background: linear-gradient(var(--bg) 80%, transparent);
+}
+
+.topo-app .linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.topo-app h1 {
+  font-size: 22px;
+  color: var(--ac);
+}
+
+.mais {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--ac);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pagina.com-topo {
+  padding-top: 150px;
+  padding-bottom: 80px;
+}
+
+.nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  background: #0f0e14ee;
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.nav button {
+  flex: 1;
+  padding: 14px 4px;
+  border: 0;
+  background: none;
+  color: var(--mut);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.nav button.on {
+  color: var(--ac);
+  font-weight: 600;
+}
+
+/* Feed */
+.feed {
+  position: fixed;
+  inset: 0;
+  max-width: 520px;
+  margin: 0 auto;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+}
+
+.slide {
+  position: relative;
+  height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 130px 14px 90px;
+}
+
+.slide .palco {
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.slide .player {
+  --alt: calc(100dvh - 330px);
+}
+
+.capa {
+  width: calc((100dvh - 330px) * 9 / 16);
+  max-width: 100%;
+  height: calc(100dvh - 330px);
+  border: 1px solid #fff3;
+  border-radius: 14px;
+  background: #0004;
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.capa .play {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #0007;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  padding-left: 4px;
+}
+
+.legenda {
+  width: 100%;
+  color: #fff;
+}
+
+.legenda .selo {
+  font-size: 11px;
+  background: #0008;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.legenda h2 {
+  font-size: 18px;
+  margin-top: 6px;
+}
+
+.legenda p {
+  color: #ffffffb3;
+  font-size: 13px;
+}
+
+.vazio-feed {
+  position: fixed;
+  top: 50%;
+  left: 14px;
+  right: 14px;
+  max-width: 492px;
+  margin: 0 auto;
+  transform: translateY(-50%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -251,4 +430,58 @@ input {
     animation: none !important;
     transition: none !important;
   }
+}
+
+.campo-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 8px;
+}
+
+.campo-tags input {
+  flex: 1;
+  min-width: 90px;
+  border: 0;
+  padding: 6px 4px;
+  background: transparent;
+}
+
+.campo-tags input:focus {
+  outline: none;
+}
+
+.campo-tags:focus-within {
+  border-color: var(--ac);
+}
+
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  background: var(--ac2);
+  border-radius: 99px;
+  font-size: 14px;
+}
+
+.etiqueta button {
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+  padding: 4px 4px 4px 10px;
+}
+
+.etiqueta button.remover {
+  padding: 4px 10px 4px 4px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.topo-app .linha p {
+  color: var(--mut);
+  font-size: 11px;
 }

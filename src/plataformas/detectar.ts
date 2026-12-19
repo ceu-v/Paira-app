@@ -40,3 +40,14 @@ export function enderecoDoEmbed(texto: string, trecho: Trecho = {}): string | nu
   if (!link?.idVideo) return null
   return modulo(link.plataforma)?.embed(link.idVideo, trecho) ?? null
 }
+
+export type Formato = 'vertical' | 'horizontal'
+
+/** Proporção esperada do vídeo, para o player não ficar com faixas pretas. */
+export function formatoDoVideo(texto: string): Formato {
+  const url = lerUrl(texto)
+  const plataforma = detectarLink(texto)?.plataforma
+  if (plataforma === 'tiktok' || plataforma === 'instagram') return 'vertical'
+  if (plataforma === 'youtube' && url?.pathname.startsWith('/shorts/')) return 'vertical'
+  return 'horizontal'
+}

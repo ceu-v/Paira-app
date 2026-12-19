@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { detectarLink, enderecoDoEmbed } from './detectar'
+import { detectarLink, enderecoDoEmbed, formatoDoVideo } from './detectar'
 
 describe('YouTube', () => {
   test.each([
@@ -65,5 +65,19 @@ describe('entradas inválidas', () => {
   })
   test('aceita link sem https', () => {
     expect(detectarLink('youtu.be/dQw4w9WgXcQ')?.plataforma).toBe('youtube')
+  })
+})
+
+describe('autoplay e formato', () => {
+  test('autoplay entra no embed do YouTube e do TikTok', () => {
+    expect(enderecoDoEmbed('https://youtu.be/dQw4w9WgXcQ', { autoplay: true })).toContain('autoplay=1')
+    expect(enderecoDoEmbed('https://www.tiktok.com/@a/video/7234567890123456789', { autoplay: true })).toBe(
+      'https://www.tiktok.com/player/v1/7234567890123456789?autoplay=1',
+    )
+  })
+  test('formato do vídeo', () => {
+    expect(formatoDoVideo('https://www.youtube.com/shorts/dQw4w9WgXcQ')).toBe('vertical')
+    expect(formatoDoVideo('https://youtu.be/dQw4w9WgXcQ')).toBe('horizontal')
+    expect(formatoDoVideo('https://www.instagram.com/reel/Cabc123/')).toBe('vertical')
   })
 })

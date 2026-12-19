@@ -5,6 +5,8 @@ export interface Trecho {
   inicio?: number
   /** Duração, em segundos. */
   duracao?: number
+  /** Começa a tocar sozinho (depois de um toque da pessoa). */
+  autoplay?: boolean
 }
 
 /** Resultado de reconhecer um link. `idVideo` só falta em links curtos que não dá para resolver. */

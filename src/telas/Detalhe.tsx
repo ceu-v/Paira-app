@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Player } from '../componentes/Player'
+import { LinkOriginal, Player } from '../componentes/Player'
 import type { Movimento } from '../dominio/tipos'
 import { NOME_DA_PLATAFORMA } from '../plataformas/nomes'
 
@@ -15,6 +15,7 @@ export function Detalhe({ movimento, aoFechar, aoExcluir }: Props) {
   return (
     <section className="detalhe" aria-label={movimento.titulo}>
       <Player movimento={movimento} />
+      <LinkOriginal movimento={movimento} />
       <h2>{movimento.titulo}</h2>
       <p className="dica">
         {NOME_DA_PLATAFORMA[movimento.plataforma]}

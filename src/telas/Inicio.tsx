@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Filtros } from '../componentes/Filtros'
 import type { Repositorio } from '../dados/repositorio'
 import { FILTRO_VAZIO } from '../dominio/filtro'
 import type { Movimento } from '../dominio/tipos'
 import { Detalhe } from './Detalhe'
+import { Feed } from './Feed'
 import { Galeria } from './Galeria'
 import { NovoMovimento } from './NovoMovimento'
 
-type Tela = { nome: 'galeria' } | { nome: 'novo' } | { nome: 'detalhe'; id: string }
+type Aba = 'feed' | 'galeria'
+type Tela = { nome: 'abas' } | { nome: 'novo' } | { nome: 'detalhe'; id: string }
 
-/** Guarda os dados e o filtro, e decide qual tela mostrar. */
+/** Guarda os dados e o filtro (compartilhado entre Feed e Galeria) e decide qual tela mostrar. */
 export function Inicio({ repositorio }: { repositorio: Repositorio }) {
   const [movimentos, setMovimentos] = useState<Movimento[]>([])
   const [filtro, setFiltro] = useState(FILTRO_VAZIO)
-  const [tela, setTela] = useState<Tela>({ nome: 'galeria' })
+  const [aba, setAba] = useState<Aba>('feed')
+  const [tela, setTela] = useState<Tela>({ nome: 'abas' })
 
   const carregar = useCallback(async () => setMovimentos(await repositorio.listar()), [repositorio])
   useEffect(() => {
@@ -24,9 +28,9 @@ export function Inicio({ repositorio }: { repositorio: Repositorio }) {
       <main className="pagina">
         <NovoMovimento
           repositorio={repositorio}
-          aoCancelar={() => setTela({ nome: 'galeria' })}
+          aoCancelar={() => setTela({ nome: 'abas' })}
           aoSalvar={() => {
-            setTela({ nome: 'galeria' })
+            setTela({ nome: 'abas' })
             void carregar()
           }}
         />
@@ -41,10 +45,10 @@ export function Inicio({ repositorio }: { repositorio: Repositorio }) {
         <main className="pagina">
           <Detalhe
             movimento={movimento}
-            aoFechar={() => setTela({ nome: 'galeria' })}
+            aoFechar={() => setTela({ nome: 'abas' })}
             aoExcluir={async () => {
               await repositorio.remover(movimento.id)
-              setTela({ nome: 'galeria' })
+              setTela({ nome: 'abas' })
               await carregar()
             }}
           />
@@ -54,20 +58,34 @@ export function Inicio({ repositorio }: { repositorio: Repositorio }) {
   }
 
   return (
-    <main className="pagina">
-      <header className="topo">
-        <div>
-          <h1>Paira</h1>
-          <p>dando passos fora do chão</p>
+    <div className={`app aba-${aba}`}>
+      <header className="topo-app">
+        <div className="linha">
+          <div>
+            <h1>Paira</h1>
+            <p>dando passos fora do chão</p>
+          </div>
+          <button className="mais" aria-label="Novo movimento" onClick={() => setTela({ nome: 'novo' })}>+</button>
         </div>
-        <button className="botao" onClick={() => setTela({ nome: 'novo' })}>Novo movimento</button>
+        <Filtros movimentos={movimentos} filtro={filtro} aoMudar={setFiltro} />
       </header>
-      <Galeria
-        movimentos={movimentos}
-        filtro={filtro}
-        aoMudarFiltro={setFiltro}
-        aoAbrir={(id) => setTela({ nome: 'detalhe', id })}
-      />
-    </main>
+
+      {aba === 'feed' ? (
+        <Feed movimentos={movimentos} filtro={filtro} />
+      ) : (
+        <main className="pagina com-topo">
+          <Galeria
+            movimentos={movimentos}
+            filtro={filtro}
+            aoAbrir={(id) => setTela({ nome: 'detalhe', id })}
+          />
+        </main>
+      )}
+
+      <nav className="nav" aria-label="Navegação">
+        <button className={aba === 'feed' ? 'on' : ''} aria-current={aba === 'feed'} onClick={() => setAba('feed')}>Feed</button>
+        <button className={aba === 'galeria' ? 'on' : ''} aria-current={aba === 'galeria'} onClick={() => setAba('galeria')}>Galeria</button>
+      </nav>
+    </div>
   )
 }

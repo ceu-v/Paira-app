@@ -18,7 +18,7 @@ test('salva um trecho do YouTube com hashtags', async () => {
   expect(screen.getByText('Plataforma: YouTube')).toBeTruthy()
   preencher('Nome', 'Gancho de pé')
   preencher('Hashtags (separe por espaço)', '#Iniciante #queda')
-  fireEvent.click(screen.getByRole('switch', { name: 'Tocar o vídeo inteiro' }))
+  fireEvent.click(screen.getByRole('switch', { name: 'Apresentar o vídeo completo' }))
   preencher('Início do trecho (segundos)', '12')
   fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
 

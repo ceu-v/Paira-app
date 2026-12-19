@@ -16,8 +16,9 @@ export const youtube: ModuloPlataforma = {
     } else return null
     return { plataforma: 'youtube', idVideo: id && ID.test(id) ? id : undefined }
   },
-  embed(id, { inicio, duracao }) {
+  embed(id, { inicio, duracao, autoplay }) {
     const p = new URLSearchParams({ playsinline: '1', rel: '0' })
+    if (autoplay) p.set('autoplay', '1')
     if (inicio !== undefined) p.set('start', String(Math.floor(inicio)))
     if (inicio !== undefined && duracao !== undefined) p.set('end', String(Math.ceil(inicio + duracao)))
     return `https://www.youtube.com/embed/${id}?${p}`
