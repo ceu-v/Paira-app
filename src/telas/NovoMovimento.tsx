@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { criarMovimento } from '../dominio/biblioteca'
+import type { Movimento } from '../dominio/tipos'
 import { CampoHashtags, juntarHashtags } from '../componentes/CampoHashtags'
 import type { Repositorio } from '../dados/repositorio'
 import { detectarLink, modulo } from '../plataformas/detectar'
@@ -7,6 +8,8 @@ import { NOME_DA_PLATAFORMA } from '../plataformas/nomes'
 
 interface Props {
   repositorio: Repositorio
+  /** Se vier, o formulário edita este movimento em vez de criar outro. */
+  movimento?: Movimento
   aoSalvar: () => void
   aoCancelar: () => void
 }
@@ -19,14 +22,14 @@ function aviso(link: ReturnType<typeof detectarLink>, texto: string): string | n
   return null
 }
 
-export function NovoMovimento({ repositorio, aoSalvar, aoCancelar }: Props) {
-  const [url, setUrl] = useState('')
-  const [titulo, setTitulo] = useState('')
-  const [tags, setTags] = useState<string[]>([])
+export function NovoMovimento({ repositorio, movimento, aoSalvar, aoCancelar }: Props) {
+  const [url, setUrl] = useState(movimento?.url ?? '')
+  const [titulo, setTitulo] = useState(movimento?.titulo ?? '')
+  const [tags, setTags] = useState<string[]>(movimento?.hashtags ?? [])
   const [rascunhoTags, setRascunhoTags] = useState('')
-  const [inteiro, setInteiro] = useState(true)
-  const [duracao, setDuracao] = useState('6')
-  const [inicio, setInicio] = useState('0')
+  const [inteiro, setInteiro] = useState(movimento ? movimento.inicio === undefined && movimento.duracao === undefined : true)
+  const [duracao, setDuracao] = useState(String(movimento?.duracao ?? 6))
+  const [inicio, setInicio] = useState(String(movimento?.inicio ?? 0))
   const [erro, setErro] = useState<string | null>(null)
   const [salvando, setSalvando] = useState(false)
 
@@ -44,15 +47,16 @@ export function NovoMovimento({ repositorio, aoSalvar, aoCancelar }: Props) {
     setErro(null)
     setSalvando(true)
     try {
-      await repositorio.salvar(
-        criarMovimento({
+      const novo = criarMovimento({
           titulo: titulo.trim(),
           plataforma: link.plataforma,
           url: url.trim(),
           duracao: cortar ? Math.max(1, Number(duracao) || 6) : undefined,
           inicio: cortar ? Math.max(0, Number(inicio) || 0) : undefined,
           hashtags: juntarHashtags(tags, rascunhoTags),
-        }),
+      })
+      await repositorio.salvar(
+        movimento ? { ...novo, id: movimento.id, criadoEm: movimento.criadoEm, notas: movimento.notas } : novo,
       )
       aoSalvar()
     } catch {
@@ -63,7 +67,7 @@ export function NovoMovimento({ repositorio, aoSalvar, aoCancelar }: Props) {
 
   return (
     <form className="formulario" onSubmit={enviar}>
-      <h2>Novo movimento</h2>
+      <h2>{movimento ? 'Editar movimento' : 'Novo movimento'}</h2>
 
       <label htmlFor="link">Link do vídeo</label>
       <input

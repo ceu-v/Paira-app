@@ -10,7 +10,7 @@ import { Galeria } from './Galeria'
 import { NovoMovimento } from './NovoMovimento'
 
 type Aba = 'feed' | 'galeria' | 'ajustes'
-type Tela = { nome: 'abas' } | { nome: 'novo' } | { nome: 'detalhe'; id: string }
+type Tela = { nome: 'abas' } | { nome: 'novo' } | { nome: 'detalhe'; id: string } | { nome: 'editar'; id: string }
 
 /** Guarda os dados e o filtro (compartilhado entre Feed e Galeria) e decide qual tela mostrar. */
 export function Inicio({ repositorio }: { repositorio: Repositorio }) {
@@ -39,6 +39,25 @@ export function Inicio({ repositorio }: { repositorio: Repositorio }) {
     )
   }
 
+  if (tela.nome === 'editar') {
+    const movimento = movimentos.find((m) => m.id === tela.id)
+    if (movimento) {
+      return (
+        <main className="pagina">
+          <NovoMovimento
+            repositorio={repositorio}
+            movimento={movimento}
+            aoCancelar={() => setTela({ nome: 'detalhe', id: movimento.id })}
+            aoSalvar={() => {
+              setTela({ nome: 'detalhe', id: movimento.id })
+              void carregar()
+            }}
+          />
+        </main>
+      )
+    }
+  }
+
   if (tela.nome === 'detalhe') {
     const movimento = movimentos.find((m) => m.id === tela.id)
     if (movimento) {
@@ -47,6 +66,7 @@ export function Inicio({ repositorio }: { repositorio: Repositorio }) {
           <Detalhe
             movimento={movimento}
             aoFechar={() => setTela({ nome: 'abas' })}
+            aoEditar={() => setTela({ nome: 'editar', id: movimento.id })}
             aoExcluir={async () => {
               await repositorio.remover(movimento.id)
               setTela({ nome: 'abas' })

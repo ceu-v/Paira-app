@@ -6,10 +6,11 @@ import { NOME_DA_PLATAFORMA } from '../plataformas/nomes'
 interface Props {
   movimento: Movimento
   aoFechar: () => void
+  aoEditar: () => void
   aoExcluir: () => void
 }
 
-export function Detalhe({ movimento, aoFechar, aoExcluir }: Props) {
+export function Detalhe({ movimento, aoFechar, aoEditar, aoExcluir }: Props) {
   const [confirmando, setConfirmando] = useState(false)
 
   return (
@@ -31,6 +32,7 @@ export function Detalhe({ movimento, aoFechar, aoExcluir }: Props) {
         ) : (
           <>
             <button className="botao alt" onClick={() => setConfirmando(true)}>Excluir</button>
+            <button className="botao alt" onClick={aoEditar}>Editar</button>
             <button className="botao" onClick={aoFechar}>Fechar</button>
           </>
         )}
