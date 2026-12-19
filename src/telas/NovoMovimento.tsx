@@ -78,12 +78,33 @@ export function NovoMovimento({ repositorio, aoSalvar, aoCancelar }: Props) {
       <input id="tags" placeholder="#iniciante #queda" value={tags} onChange={(e) => setTags(e.target.value)} />
 
       <label htmlFor="duracao">Duração do trecho (segundos)</label>
-      <input id="duracao" type="number" min="1" max="120" value={duracao} onChange={(e) => setDuracao(e.target.value)} />
+      <input
+        id="duracao"
+        type="number"
+        min="1"
+        max="120"
+        aria-describedby="ajuda-duracao"
+        value={duracao}
+        onChange={(e) => setDuracao(e.target.value)}
+      />
+      <p id="ajuda-duracao" className="dica">
+        Quanto tempo o movimento dura no vídeo. No YouTube, o vídeo para sozinho ao fim do trecho.
+      </p>
 
       {controlaTrecho && (
         <>
           <label htmlFor="inicio">Início do trecho (segundos)</label>
-          <input id="inicio" type="number" min="0" value={inicio} onChange={(e) => setInicio(e.target.value)} />
+          <input
+            id="inicio"
+            type="number"
+            min="0"
+            aria-describedby="ajuda-inicio"
+            value={inicio}
+            onChange={(e) => setInicio(e.target.value)}
+          />
+          <p id="ajuda-inicio" className="dica">
+            Em que segundo do vídeo o movimento começa. Use 0 se ele começa logo no início.
+          </p>
         </>
       )}
 
