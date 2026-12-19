@@ -56,8 +56,12 @@ test('por padrão toca o vídeo inteiro, sem campos de trecho', async () => {
   expect(m.duracao).toBeUndefined()
 })
 
-test('o toggle só aparece em plataformas que cortam trecho', () => {
+test('o toggle fica visível sempre, mas travado fora do YouTube', () => {
   render(<NovoMovimento repositorio={new RepositorioMemoria()} aoSalvar={() => {}} aoCancelar={() => {}} />)
+  const toggle = screen.getByRole('switch') as HTMLInputElement
+  expect(toggle.disabled).toBe(false)
   preencher('Link do vídeo', 'https://www.tiktok.com/@a/video/7234567890123456789')
-  expect(screen.queryByRole('switch')).toBeNull()
+  expect(toggle.disabled).toBe(true)
+  expect(toggle.checked).toBe(true)
+  expect(screen.getByText(/Só o YouTube permite/)).toBeTruthy()
 })

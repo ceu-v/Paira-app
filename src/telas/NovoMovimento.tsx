@@ -32,6 +32,8 @@ export function NovoMovimento({ repositorio, aoSalvar, aoCancelar }: Props) {
   const link = detectarLink(url)
   const avisoLink = aviso(link, url)
   const controlaTrecho = link ? modulo(link.plataforma)?.controlaTrecho : false
+  // Sem link ainda, o toggle fica livre; com link de outra plataforma, fica travado em "inteiro".
+  const podeCortar = !link || Boolean(controlaTrecho)
   const cortar = Boolean(controlaTrecho) && !inteiro
 
   async function enviar(e: FormEvent) {
@@ -79,24 +81,23 @@ export function NovoMovimento({ repositorio, aoSalvar, aoCancelar }: Props) {
       <label htmlFor="tags">Hashtags (separe por espaço)</label>
       <input id="tags" placeholder="#iniciante #queda" value={tags} onChange={(e) => setTags(e.target.value)} />
 
-      {controlaTrecho && (
-        <>
-          <label className="alternar">
-            <input
-              type="checkbox"
-              role="switch"
-              checked={inteiro}
-              onChange={(e) => setInteiro(e.target.checked)}
-            />
-            Tocar o vídeo inteiro
-          </label>
-          <p className="dica">
-            {inteiro
-              ? 'O vídeo toca do começo ao fim. Desative para tocar só um trecho.'
-              : 'Só o trecho escolhido toca, e o vídeo para sozinho ao fim dele.'}
-          </p>
-        </>
-      )}
+      <label className="alternar">
+        <input
+          type="checkbox"
+          role="switch"
+          checked={inteiro || !podeCortar}
+          disabled={!podeCortar}
+          onChange={(e) => setInteiro(e.target.checked)}
+        />
+        Tocar o vídeo inteiro
+      </label>
+      <p className="dica">
+        {!podeCortar
+          ? 'Só o YouTube permite tocar um trecho. Neste link o vídeo toca inteiro.'
+          : inteiro
+            ? 'O vídeo toca do começo ao fim. Desative para tocar só um trecho (YouTube).'
+            : 'Só o trecho escolhido toca, e o vídeo para sozinho ao fim dele.'}
+      </p>
 
       {cortar && (
         <>
