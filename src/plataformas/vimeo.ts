@@ -9,5 +9,11 @@ export const vimeo: ModuloPlataforma = {
     const id = url.pathname.match(/(?:^|\/)(\d{5,})(?:\/|$)/)?.[1]
     return { plataforma: 'vimeo', idVideo: id }
   },
-  embed: (id, { autoplay }) => `https://player.vimeo.com/video/${id}${autoplay ? '?autoplay=1' : ''}`,
+  embed(id, { autoplay, mudo }) {
+    const p = new URLSearchParams()
+    if (autoplay) p.set('autoplay', '1')
+    if (mudo) p.set('muted', '1')
+    const consulta = p.size ? `?${p}` : ''
+    return `https://player.vimeo.com/video/${id}${consulta}`
+  },
 }

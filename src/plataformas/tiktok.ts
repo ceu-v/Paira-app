@@ -10,5 +10,11 @@ export const tiktok: ModuloPlataforma = {
     // Links curtos (vm.tiktok.com/...) não trazem o id do vídeo.
     return { plataforma: 'tiktok', idVideo: id }
   },
-  embed: (id, { autoplay }) => `https://www.tiktok.com/player/v1/${id}${autoplay ? '?autoplay=1' : ''}`,
+  embed(id, { autoplay, mudo }) {
+    const p = new URLSearchParams()
+    if (autoplay) p.set('autoplay', '1')
+    if (mudo) p.set('muted', '1')
+    const consulta = p.size ? `?${p}` : ''
+    return `https://www.tiktok.com/player/v1/${id}${consulta}`
+  },
 }

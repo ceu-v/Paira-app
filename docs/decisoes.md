@@ -47,3 +47,19 @@ Complementa o [briefing](briefing.md). Onde houver diferença, vale o que está 
 - **Autoplay no Feed:** o primeiro toque na capa toca o vídeo. Depois disso, cada movimento que
   chega à tela (após 450 ms parado) carrega e toca sozinho, sempre com um player só.
   Instagram não aceita autoplay no embed.
+
+## Fase 2: sequências
+
+- **Formato versão 2:** a biblioteca passa a ter `sequencias`. Arquivos da versão 1 continuam
+  sendo lidos (sem sequências). Cada sequência tem UUID, nome, lista ordenada de ids de movimentos
+  (o mesmo pode repetir) e o nome da música.
+- **Música fica só no aparelho:** o arquivo de áudio é guardado como Blob no IndexedDB (banco
+  versão 2, loja `musicas`) e **não entra no JSON de backup**, que ficaria enorme. Ao importar em
+  outro aparelho, a sequência vem sem o áudio e o app avisa.
+- **Avanço automático:** só o YouTube. O app usa a API oficial do player (`enablejsapi`, eventos
+  por `postMessage`, sem biblioteca) para saber quando o vídeo ou o trecho termina. TikTok,
+  Instagram, Vimeo e Drive não avisam o fim: a tela avisa e a pessoa toca em Próximo.
+- **Vídeos mudos com música:** quando a sequência tem música, os vídeos começam sem som
+  (`mute`/`muted`), para a música ficar por cima.
+- **Excluir movimento** também o tira das sequências que o usavam.
+- **Arrastar para reordenar** fica para depois; por enquanto, setas (◀ ▶).

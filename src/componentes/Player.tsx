@@ -1,17 +1,27 @@
+import { useRef } from 'react'
 import type { Movimento } from '../dominio/tipos'
 import { enderecoDoEmbed, formatoDoVideo } from '../plataformas/detectar'
+import { useFimDoVideo } from './useFimDoVideo'
 
 interface Props {
   movimento: Movimento
   autoplay?: boolean
+  mudo?: boolean
+  /** Chamado quando o vídeo termina. Só funciona no YouTube. */
+  aoTerminar?: () => void
 }
 
 /** Player oficial embutido. Use no máximo um por tela. */
-export function Player({ movimento, autoplay }: Props) {
+export function Player({ movimento, autoplay, mudo, aoTerminar }: Props) {
+  const frame = useRef<HTMLIFrameElement>(null)
+  useFimDoVideo(frame, aoTerminar)
+
   const endereco = enderecoDoEmbed(movimento.url, {
     inicio: movimento.inicio,
     duracao: movimento.duracao,
     autoplay,
+    mudo,
+    origem: aoTerminar ? window.location.origin : undefined,
   })
   const formato = formatoDoVideo(movimento.url)
 
@@ -27,6 +37,7 @@ export function Player({ movimento, autoplay }: Props) {
   return (
     <div className={`player ${formato}`}>
       <iframe
+        ref={frame}
         src={endereco}
         title={movimento.titulo}
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"

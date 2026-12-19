@@ -627,3 +627,181 @@ input {
   position: relative;
   z-index: 1;
 }
+
+.botao.largo {
+  width: 100%;
+}
+
+.sequencias {
+  list-style: none;
+  padding: 0;
+  margin-top: 12px;
+}
+
+.cartao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px 8px 8px 12px;
+  margin-bottom: 8px;
+}
+
+.cartao-texto {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  border: 0;
+  background: none;
+  color: var(--tx);
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.cartao-texto small {
+  color: var(--mut);
+  font-size: 13px;
+}
+
+.montador h3,
+.com-topo-simples h3 {
+  font-size: 14px;
+  color: var(--mut);
+  margin: 18px 0 6px;
+  font-weight: 600;
+}
+
+.linha-do-tempo {
+  list-style: none;
+  padding: 0 0 6px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+.bloco {
+  flex: none;
+  width: 112px;
+  scroll-snap-align: start;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  display: grid;
+  gap: 4px;
+}
+
+.bloco strong {
+  font-size: 12px;
+  padding: 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.bloco-capa {
+  position: relative;
+  height: 72px;
+}
+
+.ordem {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 1;
+  background: var(--ac);
+  color: #fff;
+  font-size: 11px;
+  border-radius: 99px;
+  padding: 1px 7px;
+}
+
+.bloco-acoes {
+  display: flex;
+  border-top: 1px solid var(--line);
+}
+
+.bloco-acoes button {
+  flex: 1;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--tx);
+  cursor: pointer;
+}
+
+.bloco-acoes button:disabled {
+  opacity: 0.3;
+}
+
+.biblioteca-lista {
+  list-style: none;
+  padding: 0;
+}
+
+.biblioteca-lista li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.biblioteca-lista .botao {
+  flex: none;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+
+.musica-atual {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.montador .arquivo {
+  margin-top: 8px;
+}
+
+.tocar {
+  padding-top: 20px;
+}
+
+.tocar .player {
+  --alt: min(52dvh, 560px);
+}
+
+.tocar h2 {
+  margin-top: 10px;
+}
+
+.progresso {
+  height: 6px;
+  background: var(--line);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.progresso i {
+  display: block;
+  height: 100%;
+  background: var(--ac);
+  transition: width 0.3s;
+}
+
+.proximo {
+  margin-top: 6px;
+}
+
+.formulario label.botao {
+  font-size: 15px;
+  color: var(--tx);
+  margin: 8px 0 0;
+}

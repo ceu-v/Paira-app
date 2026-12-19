@@ -7,6 +7,10 @@ export interface Trecho {
   duracao?: number
   /** Começa a tocar sozinho (depois de um toque da pessoa). */
   autoplay?: boolean
+  /** Começa sem som (para a música da sequência ficar por cima). */
+  mudo?: boolean
+  /** Endereço do app; liga a API do YouTube para saber quando o vídeo termina. */
+  origem?: string
 }
 
 /** Resultado de reconhecer um link. `idVideo` só falta em links curtos que não dá para resolver. */
