@@ -25,5 +25,15 @@ Complementa o [briefing](briefing.md). Onde houver diferença, vale o que está 
 
 ## Planejado
 
-- **PWA e deploy:** manifest, service worker e publicação no GitHub Pages.
 - **Trecho nas outras plataformas:** só o YouTube corta trecho. Nas demais o vídeo toca inteiro.
+
+## PWA
+
+- **Service worker próprio, sem biblioteca:** `public/sw.js` usa rede primeiro e, sem internet,
+  o que foi guardado. Só guarda arquivos do próprio app; embeds e vídeos nunca passam por ele.
+  Só é registrado no app publicado (`import.meta.env.PROD`). Para forçar a atualização dos
+  arquivos guardados, mude `CACHE` em `sw.js`.
+- **Ícones:** `icone-192.png` e `icone-512.png` foram gerados a partir de `icone.svg`, que já
+  respeita a área segura do ícone adaptável do Android.
+- **Instagram:** o embed oficial costuma abrir o app ou o site ao tocar, principalmente no
+  celular. Não há como evitar; o detalhe e o Feed têm o link "Abrir no site original".
