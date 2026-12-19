@@ -1,4 +1,5 @@
-export const VERSAO_DO_FORMATO = 1
+/** 1: só movimentos. 2: acrescenta sequências. Arquivos da versão 1 continuam sendo lidos. */
+export const VERSAO_DO_FORMATO = 2
 
 export type Plataforma = 'youtube' | 'tiktok' | 'instagram' | 'vimeo' | 'drive' | 'outra'
 
@@ -20,7 +21,19 @@ export interface Movimento {
   criadoEm: string
 }
 
+export interface Sequencia {
+  id: string
+  nome: string
+  /** Ids dos movimentos, na ordem em que tocam. O mesmo movimento pode aparecer mais de uma vez. */
+  itens: string[]
+  /** O arquivo de áudio fica só neste aparelho (não vai no JSON); aqui só o nome. */
+  musica?: { nome: string }
+  notas?: string
+  criadoEm: string
+}
+
 export interface Biblioteca {
   versao: number
   movimentos: Movimento[]
+  sequencias: Sequencia[]
 }

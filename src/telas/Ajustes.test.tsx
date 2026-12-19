@@ -31,7 +31,8 @@ test('exporta a biblioteca como arquivo JSON', async () => {
 
   expect((await screen.findByRole('status')).textContent).toBe('Exportei 1 movimento.')
   const dados = JSON.parse(await blob!.text())
-  expect(dados.versao).toBe(1)
+  expect(dados.versao).toBe(2)
+  expect(dados.sequencias).toEqual([])
   expect(dados.movimentos).toHaveLength(1)
 })
 
