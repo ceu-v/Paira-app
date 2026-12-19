@@ -9,7 +9,7 @@ function preencher(rotulo: string, valor: string) {
   fireEvent.change(screen.getByLabelText(rotulo), { target: { value: valor } })
 }
 
-test('salva um movimento do YouTube com hashtags e início', async () => {
+test('salva um trecho do YouTube com hashtags', async () => {
   const repo = new RepositorioMemoria()
   const aoSalvar = vi.fn()
   render(<NovoMovimento repositorio={repo} aoSalvar={aoSalvar} aoCancelar={() => {}} />)
@@ -18,6 +18,7 @@ test('salva um movimento do YouTube com hashtags e início', async () => {
   expect(screen.getByText('Plataforma: YouTube')).toBeTruthy()
   preencher('Nome', 'Gancho de pé')
   preencher('Hashtags (separe por espaço)', '#Iniciante #queda')
+  fireEvent.click(screen.getByRole('switch', { name: 'Tocar o vídeo inteiro' }))
   preencher('Início do trecho (segundos)', '12')
   fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
 
@@ -38,4 +39,25 @@ test('avisa quando o link curto do TikTok não tem o vídeo', () => {
   render(<NovoMovimento repositorio={new RepositorioMemoria()} aoSalvar={() => {}} aoCancelar={() => {}} />)
   preencher('Link do vídeo', 'https://vm.tiktok.com/ZMabc123/')
   expect(screen.getByText(/link completo/)).toBeTruthy()
+})
+
+test('por padrão toca o vídeo inteiro, sem campos de trecho', async () => {
+  const repo = new RepositorioMemoria()
+  const aoSalvar = vi.fn()
+  render(<NovoMovimento repositorio={repo} aoSalvar={aoSalvar} aoCancelar={() => {}} />)
+  preencher('Link do vídeo', 'https://youtu.be/dQw4w9WgXcQ')
+  expect((screen.getByRole('switch') as HTMLInputElement).checked).toBe(true)
+  expect(screen.queryByLabelText('Início do trecho (segundos)')).toBeNull()
+  preencher('Nome', 'Inteiro')
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+  await waitFor(() => expect(aoSalvar).toHaveBeenCalled())
+  const [m] = await repo.listar()
+  expect(m.inicio).toBeUndefined()
+  expect(m.duracao).toBeUndefined()
+})
+
+test('o toggle só aparece em plataformas que cortam trecho', () => {
+  render(<NovoMovimento repositorio={new RepositorioMemoria()} aoSalvar={() => {}} aoCancelar={() => {}} />)
+  preencher('Link do vídeo', 'https://www.tiktok.com/@a/video/7234567890123456789')
+  expect(screen.queryByRole('switch')).toBeNull()
 })

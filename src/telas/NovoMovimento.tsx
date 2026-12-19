@@ -23,6 +23,7 @@ export function NovoMovimento({ repositorio, aoSalvar, aoCancelar }: Props) {
   const [url, setUrl] = useState('')
   const [titulo, setTitulo] = useState('')
   const [tags, setTags] = useState('')
+  const [inteiro, setInteiro] = useState(true)
   const [duracao, setDuracao] = useState('6')
   const [inicio, setInicio] = useState('0')
   const [erro, setErro] = useState<string | null>(null)
@@ -31,6 +32,7 @@ export function NovoMovimento({ repositorio, aoSalvar, aoCancelar }: Props) {
   const link = detectarLink(url)
   const avisoLink = aviso(link, url)
   const controlaTrecho = link ? modulo(link.plataforma)?.controlaTrecho : false
+  const cortar = Boolean(controlaTrecho) && !inteiro
 
   async function enviar(e: FormEvent) {
     e.preventDefault()
@@ -44,8 +46,8 @@ export function NovoMovimento({ repositorio, aoSalvar, aoCancelar }: Props) {
           titulo: titulo.trim(),
           plataforma: link.plataforma,
           url: url.trim(),
-          duracao: Math.max(1, Number(duracao) || 6),
-          inicio: controlaTrecho ? Math.max(0, Number(inicio) || 0) : undefined,
+          duracao: cortar ? Math.max(1, Number(duracao) || 6) : undefined,
+          inicio: cortar ? Math.max(0, Number(inicio) || 0) : undefined,
           hashtags: extrairHashtags(tags),
         }),
       )
@@ -77,21 +79,26 @@ export function NovoMovimento({ repositorio, aoSalvar, aoCancelar }: Props) {
       <label htmlFor="tags">Hashtags (separe por espaço)</label>
       <input id="tags" placeholder="#iniciante #queda" value={tags} onChange={(e) => setTags(e.target.value)} />
 
-      <label htmlFor="duracao">Duração do trecho (segundos)</label>
-      <input
-        id="duracao"
-        type="number"
-        min="1"
-        max="120"
-        aria-describedby="ajuda-duracao"
-        value={duracao}
-        onChange={(e) => setDuracao(e.target.value)}
-      />
-      <p id="ajuda-duracao" className="dica">
-        Quanto tempo o movimento dura no vídeo. No YouTube, o vídeo para sozinho ao fim do trecho.
-      </p>
-
       {controlaTrecho && (
+        <>
+          <label className="alternar">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={inteiro}
+              onChange={(e) => setInteiro(e.target.checked)}
+            />
+            Tocar o vídeo inteiro
+          </label>
+          <p className="dica">
+            {inteiro
+              ? 'O vídeo toca do começo ao fim. Desative para tocar só um trecho.'
+              : 'Só o trecho escolhido toca, e o vídeo para sozinho ao fim dele.'}
+          </p>
+        </>
+      )}
+
+      {cortar && (
         <>
           <label htmlFor="inicio">Início do trecho (segundos)</label>
           <input
@@ -105,6 +112,18 @@ export function NovoMovimento({ repositorio, aoSalvar, aoCancelar }: Props) {
           <p id="ajuda-inicio" className="dica">
             Em que segundo do vídeo o movimento começa. Use 0 se ele começa logo no início.
           </p>
+
+          <label htmlFor="duracao">Duração do trecho (segundos)</label>
+          <input
+            id="duracao"
+            type="number"
+            min="1"
+            max="120"
+            aria-describedby="ajuda-duracao"
+            value={duracao}
+            onChange={(e) => setDuracao(e.target.value)}
+          />
+          <p id="ajuda-duracao" className="dica">Quanto tempo o movimento dura a partir do início.</p>
         </>
       )}
 
