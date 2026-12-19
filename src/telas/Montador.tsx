@@ -16,6 +16,7 @@ interface Props {
 export function Montador({ repositorio, sequencia, movimentos, aoSair }: Props) {
   const [base] = useState(() => sequencia ?? criarSequencia(''))
   const [nome, setNome] = useState(base.nome)
+  const [notas, setNotas] = useState(base.notas ?? '')
   const [itens, setItens] = useState(base.itens)
   const [nomeMusica, setNomeMusica] = useState(base.musica?.nome)
   const [arquivoNovo, setArquivoNovo] = useState<File | null>(null)
@@ -32,6 +33,7 @@ export function Montador({ repositorio, sequencia, movimentos, aoSair }: Props) 
         nome: nome.trim(),
         itens: itens.filter((id) => porId.has(id)),
         musica: nomeMusica ? { nome: nomeMusica } : undefined,
+        notas: notas.trim() || undefined,
       })
       if (arquivoNovo) await repositorio.salvarMusica(base.id, arquivoNovo)
       else if (!nomeMusica) await repositorio.removerMusica(base.id)
@@ -116,6 +118,15 @@ export function Montador({ repositorio, sequencia, movimentos, aoSair }: Props) 
         />
       </label>
       <p className="dica">A música fica só neste aparelho e não vai no backup. Com música, os vídeos tocam sem som.</p>
+
+      <label htmlFor="notas-seq">Anotações (opcional)</label>
+      <textarea
+        id="notas-seq"
+        rows={4}
+        placeholder="Ex.: respirar antes da queda, trocar de perna na segunda vez"
+        value={notas}
+        onChange={(e) => setNotas(e.target.value)}
+      />
 
       {erro && <p className="dica atencao" role="alert">{erro}</p>}
 

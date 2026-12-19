@@ -62,6 +62,31 @@ test('monta uma sequência: adiciona, reordena, remove e salva', async () => {
   expect(await screen.findByText('Aquecimento')).toBeTruthy()
 })
 
+test('guarda as anotações, mostra ao tocar e permite editar e apagar', async () => {
+  const { repo, ids } = await biblioteca()
+  await abrirSequencias(repo)
+  fireEvent.click(screen.getByRole('button', { name: 'Nova sequência' }))
+  fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Treino' } })
+  fireEvent.change(screen.getByLabelText(/Anotações/), { target: { value: ' respirar\nantes da queda ' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Adicionar Subida' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Tocar Treino' }))
+  expect(screen.getByText(/respirar/).textContent).toBe('respirar\nantes da queda')
+  fireEvent.click(screen.getByRole('button', { name: 'Tocar sequência' }))
+  expect(screen.getByText('Anotações')).toBeTruthy()
+  expect(screen.getByText(/respirar/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('button', { name: 'Parar' }))
+
+  fireEvent.click(await screen.findByText('Treino'))
+  const campo = screen.getByLabelText(/Anotações/) as HTMLTextAreaElement
+  expect(campo.value).toBe('respirar\nantes da queda')
+  fireEvent.change(campo, { target: { value: '  ' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+  await waitFor(async () => expect((await repo.listarSequencias())[0].notas).toBeUndefined())
+  expect((await repo.listarSequencias())[0].itens).toEqual([ids.Subida])
+})
+
 test('não salva sequência sem nome', async () => {
   const { repo } = await biblioteca()
   await abrirSequencias(repo)

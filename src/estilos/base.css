@@ -22,7 +22,8 @@ body {
 }
 
 button,
-input {
+input,
+textarea {
   font: inherit;
 }
 
@@ -90,13 +91,35 @@ input {
   margin: 12px 0 4px;
 }
 
-.formulario input {
+.formulario input,
+.formulario textarea {
   width: 100%;
   color: var(--tx);
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 10px 12px;
+}
+
+.formulario textarea {
+  display: block;
+  resize: vertical;
+}
+
+.notas {
+  margin: 12px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.anotacoes {
+  margin-top: 14px;
+}
+
+.anotacoes summary {
+  color: var(--mut);
+  padding: 8px 0;
+  cursor: pointer;
 }
 
 .formulario .alternar {

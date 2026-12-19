@@ -79,6 +79,7 @@ export function TocarSequencia({ repositorio, sequencia, movimentos, aoSair }: P
           {fila.length} {fila.length === 1 ? 'movimento' : 'movimentos'}
           {sequencia.musica && ` · ♪ ${sequencia.musica.nome}`}
         </p>
+        {sequencia.notas && <p className="notas">{sequencia.notas}</p>}
         {temMusica && !musica && (
           <p className="dica atencao">A música desta sequência não está neste aparelho. Ela vai tocar sem música.</p>
         )}
@@ -153,6 +154,13 @@ export function TocarSequencia({ repositorio, sequencia, movimentos, aoSair }: P
           <p className="dica proximo">{proximo ? `Próximo: ${proximo.titulo}` : 'Este é o último movimento.'}</p>
         </section>
       </div>
+
+      {sequencia.notas && (
+        <details className="anotacoes">
+          <summary>Anotações</summary>
+          <p className="notas">{sequencia.notas}</p>
+        </details>
+      )}
 
       <div className="acoes">
         <button className="botao alt" onClick={aoSair}>Parar</button>

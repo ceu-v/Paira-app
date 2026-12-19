@@ -61,5 +61,7 @@ Complementa o [briefing](briefing.md). Onde houver diferença, vale o que está 
   Instagram, Vimeo e Drive não avisam o fim: a tela avisa e a pessoa toca em Próximo.
 - **Vídeos mudos com música:** quando a sequência tem música, os vídeos começam sem som
   (`mute`/`muted`), para a música ficar por cima.
+- **Anotações da sequência:** texto livre e opcional, no campo `notas` que o formato já previa
+  (continua na versão 2 e entra no backup). Aparecem antes de tocar e, durante, num bloco que abre ao toque.
 - **Excluir movimento** também o tira das sequências que o usavam.
 - **Arrastar para reordenar** fica para depois; por enquanto, setas (◀ ▶).
