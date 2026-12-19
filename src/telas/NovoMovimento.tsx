@@ -1,0 +1,98 @@
+import { useState, type FormEvent } from 'react'
+import { criarMovimento } from '../dominio/biblioteca'
+import { extrairHashtags } from '../dominio/hashtags'
+import type { Repositorio } from '../dados/repositorio'
+import { detectarLink, modulo } from '../plataformas/detectar'
+import { NOME_DA_PLATAFORMA } from '../plataformas/nomes'
+
+interface Props {
+  repositorio: Repositorio
+  aoSalvar: () => void
+  aoCancelar: () => void
+}
+
+function aviso(link: ReturnType<typeof detectarLink>, texto: string): string | null {
+  if (!texto.trim()) return null
+  if (!link) return 'Isso não parece um link. Cole o endereço do vídeo.'
+  if (link.plataforma === 'outra') return 'Site não reconhecido: o vídeo não vai tocar dentro do app.'
+  if (!link.idVideo) return 'Não achei o vídeo neste link. Cole o link completo da publicação.'
+  return null
+}
+
+export function NovoMovimento({ repositorio, aoSalvar, aoCancelar }: Props) {
+  const [url, setUrl] = useState('')
+  const [titulo, setTitulo] = useState('')
+  const [tags, setTags] = useState('')
+  const [duracao, setDuracao] = useState('6')
+  const [inicio, setInicio] = useState('0')
+  const [erro, setErro] = useState<string | null>(null)
+  const [salvando, setSalvando] = useState(false)
+
+  const link = detectarLink(url)
+  const avisoLink = aviso(link, url)
+  const controlaTrecho = link ? modulo(link.plataforma)?.controlaTrecho : false
+
+  async function enviar(e: FormEvent) {
+    e.preventDefault()
+    if (!link) return setErro('Cole o link do vídeo.')
+    if (!titulo.trim()) return setErro('Dê um nome ao movimento.')
+    setErro(null)
+    setSalvando(true)
+    try {
+      await repositorio.salvar(
+        criarMovimento({
+          titulo: titulo.trim(),
+          plataforma: link.plataforma,
+          url: url.trim(),
+          duracao: Math.max(1, Number(duracao) || 6),
+          inicio: controlaTrecho ? Math.max(0, Number(inicio) || 0) : undefined,
+          hashtags: extrairHashtags(tags),
+        }),
+      )
+      aoSalvar()
+    } catch {
+      setErro('Não consegui salvar. Tente de novo.')
+      setSalvando(false)
+    }
+  }
+
+  return (
+    <form className="formulario" onSubmit={enviar}>
+      <h2>Novo movimento</h2>
+
+      <label htmlFor="link">Link do vídeo</label>
+      <input
+        id="link"
+        inputMode="url"
+        placeholder="Cole o link do YouTube, TikTok ou Instagram"
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+      />
+      {link && !avisoLink && <p className="dica">Plataforma: {NOME_DA_PLATAFORMA[link.plataforma]}</p>}
+      {avisoLink && <p className="dica atencao">{avisoLink}</p>}
+
+      <label htmlFor="nome">Nome</label>
+      <input id="nome" placeholder="Ex.: Gancho de pé" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
+
+      <label htmlFor="tags">Hashtags (separe por espaço)</label>
+      <input id="tags" placeholder="#iniciante #queda" value={tags} onChange={(e) => setTags(e.target.value)} />
+
+      <label htmlFor="duracao">Duração do trecho (segundos)</label>
+      <input id="duracao" type="number" min="1" max="120" value={duracao} onChange={(e) => setDuracao(e.target.value)} />
+
+      {controlaTrecho && (
+        <>
+          <label htmlFor="inicio">Início do trecho (segundos)</label>
+          <input id="inicio" type="number" min="0" value={inicio} onChange={(e) => setInicio(e.target.value)} />
+        </>
+      )}
+
+      {erro && <p className="dica atencao" role="alert">{erro}</p>}
+
+      <div className="acoes">
+        <button type="button" className="botao alt" onClick={aoCancelar}>Cancelar</button>
+        <button type="submit" className="botao" disabled={salvando}>Salvar</button>
+      </div>
+    </form>
+  )
+}
