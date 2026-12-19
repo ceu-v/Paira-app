@@ -485,3 +485,29 @@ input {
   color: var(--mut);
   font-size: 11px;
 }
+
+.pagina.com-topo-simples {
+  padding-top: 90px;
+  padding-bottom: 80px;
+}
+
+.com-topo-simples h2 {
+  margin-bottom: 6px;
+}
+
+.com-topo-simples .acoes {
+  flex-direction: column;
+}
+
+.com-topo-simples .dica {
+  margin: 10px 0;
+}
+
+.botao.arquivo {
+  display: block;
+  text-align: center;
+}
+
+.botao.arquivo input {
+  display: none;
+}

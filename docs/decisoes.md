@@ -27,6 +27,5 @@ Complementa o [briefing](briefing.md). Onde houver diferença, vale o que está 
 
 - **Editar movimento:** hoje só dá para excluir e cadastrar de novo. Entra na fase 1, depois do
   Feed. Reaproveita o formulário de Novo movimento.
-- **Exportar e importar JSON:** a camada de dados já está pronta; falta a interface.
 - **PWA e deploy:** manifest, service worker e publicação no GitHub Pages.
 - **Trecho nas outras plataformas:** só o YouTube corta trecho. Nas demais o vídeo toca inteiro.

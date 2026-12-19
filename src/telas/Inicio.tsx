@@ -3,12 +3,13 @@ import { Filtros } from '../componentes/Filtros'
 import type { Repositorio } from '../dados/repositorio'
 import { FILTRO_VAZIO } from '../dominio/filtro'
 import type { Movimento } from '../dominio/tipos'
+import { Ajustes } from './Ajustes'
 import { Detalhe } from './Detalhe'
 import { Feed } from './Feed'
 import { Galeria } from './Galeria'
 import { NovoMovimento } from './NovoMovimento'
 
-type Aba = 'feed' | 'galeria'
+type Aba = 'feed' | 'galeria' | 'ajustes'
 type Tela = { nome: 'abas' } | { nome: 'novo' } | { nome: 'detalhe'; id: string }
 
 /** Guarda os dados e o filtro (compartilhado entre Feed e Galeria) e decide qual tela mostrar. */
@@ -67,12 +68,12 @@ export function Inicio({ repositorio }: { repositorio: Repositorio }) {
           </div>
           <button className="mais" aria-label="Novo movimento" onClick={() => setTela({ nome: 'novo' })}>+</button>
         </div>
-        <Filtros movimentos={movimentos} filtro={filtro} aoMudar={setFiltro} />
+        {aba !== 'ajustes' && <Filtros movimentos={movimentos} filtro={filtro} aoMudar={setFiltro} />}
       </header>
 
-      {aba === 'feed' ? (
-        <Feed movimentos={movimentos} filtro={filtro} />
-      ) : (
+      {aba === 'feed' && <Feed movimentos={movimentos} filtro={filtro} />}
+      {aba === 'ajustes' && <Ajustes repositorio={repositorio} aoImportar={() => void carregar()} />}
+      {aba === 'galeria' && (
         <main className="pagina com-topo">
           <Galeria
             movimentos={movimentos}
@@ -85,6 +86,7 @@ export function Inicio({ repositorio }: { repositorio: Repositorio }) {
       <nav className="nav" aria-label="Navegação">
         <button className={aba === 'feed' ? 'on' : ''} aria-current={aba === 'feed'} onClick={() => setAba('feed')}>Feed</button>
         <button className={aba === 'galeria' ? 'on' : ''} aria-current={aba === 'galeria'} onClick={() => setAba('galeria')}>Galeria</button>
+        <button className={aba === 'ajustes' ? 'on' : ''} aria-current={aba === 'ajustes'} onClick={() => setAba('ajustes')}>Backup</button>
       </nav>
     </div>
   )
