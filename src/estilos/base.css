@@ -773,27 +773,103 @@ input {
   padding-top: 20px;
 }
 
-.tocar .player {
-  --alt: min(52dvh, 560px);
-}
-
 .tocar h2 {
   margin-top: 10px;
 }
 
-.progresso {
-  height: 6px;
-  background: var(--line);
-  border-radius: 99px;
-  overflow: hidden;
-  margin-bottom: 6px;
+.tocar-layout {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
 }
 
-.progresso i {
-  display: block;
-  height: 100%;
+.trilha {
+  flex: none;
+  width: 108px;
+  max-height: 62dvh;
+  overflow-y: auto;
+}
+
+.trilha ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.trilha li {
+  position: relative;
+  padding-left: 16px;
+  border-left: 3px solid var(--line);
+  margin-left: 6px;
+}
+
+.trilha li.feito,
+.trilha li.atual {
+  border-left-color: var(--ac);
+}
+
+.trilha li:last-child {
+  border-left-color: transparent;
+}
+
+.trilha li:last-child.feito::before,
+.trilha li:last-child.atual::before {
   background: var(--ac);
-  transition: width 0.3s;
+}
+
+.trilha button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 0 0 20px;
+  color: var(--mut);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.trilha li:last-child button {
+  padding-bottom: 4px;
+}
+
+.trilha .ponto {
+  position: absolute;
+  left: -8px;
+  top: 1px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 3px solid var(--line);
+}
+
+.trilha .feito .ponto {
+  background: var(--ac);
+  border-color: var(--ac);
+}
+
+.trilha .atual .ponto {
+  border-color: var(--ac);
+  box-shadow: 0 0 0 3px #ff5c8a44;
+}
+
+.trilha .atual button {
+  color: var(--tx);
+  font-weight: 600;
+}
+
+.trilha .nome-passo {
+  overflow-wrap: anywhere;
+}
+
+.tocar-principal {
+  flex: 1;
+  min-width: 0;
+}
+
+.tocar-principal .player {
+  --alt: min(52dvh, 560px);
 }
 
 .proximo {
@@ -804,4 +880,8 @@ input {
   font-size: 15px;
   color: var(--tx);
   margin: 8px 0 0;
+}
+
+.tocar > .dica {
+  margin-bottom: 12px;
 }

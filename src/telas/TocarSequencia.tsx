@@ -112,33 +112,47 @@ export function TocarSequencia({ repositorio, sequencia, movimentos, aoSair }: P
 
   return (
     <main className="pagina tocar">
-      <div
-        className="progresso"
-        role="progressbar"
-        aria-label="Progresso da sequência"
-        aria-valuemin={1}
-        aria-valuemax={fila.length}
-        aria-valuenow={indice + 1}
-      >
-        <i style={{ width: `${((indice + 1) / fila.length) * 100}%` }} />
-      </div>
       <p className="dica">Movimento {indice + 1} de {fila.length}</p>
+      <div className="tocar-layout">
+        <nav className="trilha" aria-label="Movimentos da sequência">
+          <div
+            role="progressbar"
+            aria-label="Progresso da sequência"
+            aria-valuemin={1}
+            aria-valuemax={fila.length}
+            aria-valuenow={indice + 1}
+          >
+            <ol>
+              {fila.map((m, i) => (
+                <li key={`${m.id}-${i}`} className={i < indice ? 'feito' : i === indice ? 'atual' : 'depois'}>
+                  <button type="button" aria-current={i === indice ? 'step' : undefined} onClick={() => setIndice(i)}>
+                    <span className="ponto" aria-hidden="true" />
+                    <span className="nome-passo">{m.titulo}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </nav>
 
-      <Player
-        key={`${indice}-${atual.id}`}
-        movimento={atual}
-        autoplay
-        mudo={temMusica}
-        aoTerminar={avancaSozinho(atual) ? avancar : undefined}
-      />
-      <h2>{atual.titulo}</h2>
-      {!avancaSozinho(atual) && modulo(atual.plataforma) && (
-        <p className="dica atencao">
-          {NOME_DA_PLATAFORMA[atual.plataforma]} não avança sozinho. Toque em Próximo quando terminar.
-        </p>
-      )}
-      <LinkOriginal movimento={atual} />
-      <p className="dica proximo">{proximo ? `Próximo: ${proximo.titulo}` : 'Este é o último movimento.'}</p>
+        <section className="tocar-principal">
+          <Player
+            key={`${indice}-${atual.id}`}
+            movimento={atual}
+            autoplay
+            mudo={temMusica}
+            aoTerminar={avancaSozinho(atual) ? avancar : undefined}
+          />
+          <h2>{atual.titulo}</h2>
+          {!avancaSozinho(atual) && modulo(atual.plataforma) && (
+            <p className="dica atencao">
+              {NOME_DA_PLATAFORMA[atual.plataforma]} não avança sozinho. Toque em Próximo quando terminar.
+            </p>
+          )}
+          <LinkOriginal movimento={atual} />
+          <p className="dica proximo">{proximo ? `Próximo: ${proximo.titulo}` : 'Este é o último movimento.'}</p>
+        </section>
+      </div>
 
       <div className="acoes">
         <button className="botao alt" onClick={aoSair}>Parar</button>

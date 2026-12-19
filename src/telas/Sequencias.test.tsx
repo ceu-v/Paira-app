@@ -100,6 +100,7 @@ test('toca em ordem, avisa do TikTok e avança quando o YouTube termina', async 
 
   const quadro = () => document.querySelector('iframe') as HTMLIFrameElement
   expect(screen.getByText('Movimento 1 de 3')).toBeTruthy()
+  expect(screen.getAllByRole('button', { name: /Subida|Queda|Giro/ })).toHaveLength(3)
   expect(screen.getByText('Próximo: Queda')).toBeTruthy()
   // Com música, o vídeo toca sem som; a API do YouTube fica ligada para detectar o fim.
   expect(quadro().src).toContain('mute=1')
